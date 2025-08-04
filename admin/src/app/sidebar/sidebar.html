@@ -1,0 +1,21 @@
+<div class="flex flex-col h-full bg-white border-r transition-all duration-300"
+     [ngClass]="{ 'w-64': !isCollapsed, 'w-20': isCollapsed }">
+  <!-- Toggle Button -->
+  <div class="flex items-center justify-between p-4 border-b">
+    <h1 class="text-xl font-bold text-indigo-600" *ngIf="!isCollapsed">Admin</h1>
+    <button (click)="toggleSidebar()" class="text-gray-500 hover:text-indigo-600 focus:outline-none">
+      <i class="fas" [ngClass]="{ 'fa-angle-left': !isCollapsed, 'fa-angle-right': isCollapsed }"></i>
+    </button>
+  </div>
+
+  <!-- Navigation -->
+  <ul class="flex-1 px-2 pt-4 space-y-2 text-gray-600">
+    <li class="flex items-center gap-3 px-3 py-2 rounded hover:bg-indigo-100 transition cursor-pointer"
+        *ngFor="let item of menuItems" 
+        [routerLink]="item.route" 
+        routerLinkActive="bg-indigo-200">
+      <i class="fas" [ngClass]="item.icon"></i>
+      <span *ngIf="!isCollapsed" class="font-medium">{{ item.label }}</span>
+    </li>
+  </ul>
+</div>

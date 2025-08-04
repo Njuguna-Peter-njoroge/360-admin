@@ -1,0 +1,162 @@
+<div class="flex justify-between items-center mb-8">
+  <h1 class="text-2xl font-bold">User Management</h1>
+  <div class="flex items-center gap-3">
+    <div class="user-avatar">AD</div>
+    <span>Admin User</span>
+  </div>
+</div>
+
+<div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
+  <input type="text"
+         class="px-4 py-2 rounded-md border border-slate-300 w-full md:w-80"
+         placeholder="Search users..."
+         [(ngModel)]="searchQuery"
+         (input)="filterUsers()">
+
+  <div class="flex gap-2">
+    <select class="px-4 py-2 rounded-md border border-slate-300"
+            [(ngModel)]="selectedStatus"
+            (change)="filterUsers()">
+      <option value="">All Users</option>
+      <option value="active">Active</option>
+      <option value="suspended">Suspended</option>
+    </select>
+    <button class="btn btn-primary" (click)="openUserModal()">
+      <i class="fas fa-plus"></i> Add User
+    </button>
+  </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead class="bg-slate-50">
+      <tr>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">User</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Email</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Joined</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Last Active</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Status</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (user of filteredUsers; track user.id) {
+          <tr class="hover:bg-slate-50 border-b border-slate-200">
+            <td class="px-4 py-4 flex items-center">
+              <div class="user-avatar-sm">{{ getInitials(user.name) }}</div>
+              <span class="ml-2">{{ user.name }}</span>
+            </td>
+            <td class="px-4 py-4">{{ user.email }}</td>
+            <td class="px-4 py-4">{{ user.joined }}</td>
+            <td class="px-4 py-4">{{ user.lastActive }}</td>
+            <td class="px-4 py-4">
+              <span class="status-badge" [ngClass]="'status-' + user.status">
+                {{ user.status | titlecase }}
+              </span>
+            </td>
+            <td class="px-4 py-4">
+              <div class="flex gap-2">
+                @if (user.status === 'active') {
+                  <button class="btn btn-sm btn-warning" (click)="toggleUserStatus(user)">
+                    <i class="fas fa-ban"></i> Suspend
+                  </button>
+                } @else {
+                  <button class="btn btn-sm btn-success" (click)="toggleUserStatus(user)">
+                    <i class="fas fa-check"></i> Activate
+                  </button>
+                }
+                <button class="btn btn-sm btn-danger" (click)="openDeleteModal(user)">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- User Modal -->
+@if (showUserModal) {
+  <div class="fixed inset-0 bg-black bg-opacity-50 z-[1000] flex items-center justify-center">
+    <div class="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold">{{ editingUser ? 'Edit User' : 'Add New User' }}</h2>
+        <button class="text-gray-500 text-2xl" (click)="closeUserModal()">&times;</button>
+      </div>
+
+      <form (ngSubmit)="saveUser()">
+        <div class="mb-4">
+          <label class="block font-medium mb-2">Full Name</label>
+          <input type="text"
+                 class="w-full px-4 py-2 rounded-md border border-slate-300"
+                 [(ngModel)]="currentUser.name"
+                 name="name"
+                 required>
+        </div>
+
+        <div class="mb-4">
+          <label class="block font-medium mb-2">Email</label>
+          <input type="email"
+                 class="w-full px-4 py-2 rounded-md border border-slate-300"
+                 [(ngModel)]="currentUser.email"
+                 name="email"
+                 required>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block font-medium mb-2">Role</label>
+            <select class="w-full px-4 py-2 rounded-md border border-slate-300"
+                    [(ngModel)]="currentUser.role"
+                    name="role"
+                    required>
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+              <option value="moderator">Moderator</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-medium mb-2">Status</label>
+            <select class="w-full px-4 py-2 rounded-md border border-slate-300"
+                    [(ngModel)]="currentUser.status"
+                    name="status"
+                    required>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn" (click)="closeUserModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteModal) {
+  <div class="fixed inset-0 bg-black bg-opacity-50 z-[1000] flex items-center justify-center">
+    <div class="bg-white rounded-lg w-full max-w-md p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold">Confirm Deletion</h2>
+        <button class="text-gray-500 text-2xl" (click)="closeDeleteModal()">&times;</button>
+      </div>
+
+      <div>
+        <p>Are you sure you want to delete "{{ userToDelete?.name }}"? This action cannot be undone.</p>
+
+        <div class="flex justify-end gap-2 mt-6">
+          <button type="button" class="btn" (click)="closeDeleteModal()">Cancel</button>
+          <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

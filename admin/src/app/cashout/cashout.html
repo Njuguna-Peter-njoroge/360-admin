@@ -1,0 +1,75 @@
+<div class="flex justify-between items-center mb-8">
+  <h1 class="text-2xl font-bold">Cashout Requests</h1>
+  <div class="flex items-center gap-3">
+    <div class="user-avatar">AD</div>
+    <span>Admin User</span>
+  </div>
+</div>
+
+<div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
+  <input type="text"
+         class="px-4 py-2 rounded-md border border-slate-300 w-full md:w-80"
+         placeholder="Search cashouts..."
+         [(ngModel)]="searchQuery"
+         (input)="filterCashouts()">
+
+  <div class="flex gap-2">
+    <select class="px-4 py-2 rounded-md border border-slate-300"
+            [(ngModel)]="selectedStatus"
+            (change)="filterCashouts()">
+      <option value="">All Requests</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+    </select>
+  </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead class="bg-slate-50">
+      <tr>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Request ID</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">User</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Amount</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Method</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Date</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Status</th>
+        <th class="px-4 py-4 text-left font-semibold text-gray-dark">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (cashout of filteredCashouts; track cashout.id) {
+          <tr class="hover:bg-slate-50 border-b border-slate-200">
+            <td class="px-4 py-4">{{ cashout.id }}</td>
+            <td class="px-4 py-4 flex items-center">
+              <div class="user-avatar-sm">{{ getInitials(cashout.user) }}</div>
+              <span class="ml-2">{{ cashout.user }}</span>
+            </td>
+            <td class="px-4 py-4">{{ cashout.amount | currency }}</td>
+            <td class="px-4 py-4">{{ cashout.method }}</td>
+            <td class="px-4 py-4">{{ cashout.date }}</td>
+            <td class="px-4 py-4">
+              <span class="status-badge" [ngClass]="'status-' + cashout.status">
+                {{ cashout.status | titlecase }}
+              </span>
+            </td>
+            <td class="px-4 py-4">
+              <div class="flex gap-2">
+                @if (cashout.status === 'pending') {
+                  <button class="btn btn-sm btn-success" (click)="updateCashoutStatus(cashout, 'approved')">
+                    <i class="fas fa-check"></i> Approve
+                  </button>
+                  <button class="btn btn-sm btn-danger" (click)="updateCashoutStatus(cashout, 'rejected')">
+                    <i class="fas fa-times"></i> Reject
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
